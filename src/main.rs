@@ -51,10 +51,8 @@ fn main() {
                 }
             }
             Err(err) => {
-                if err.kind() == std::io::ErrorKind::InvalidData {
-                    eprintln!("error: {}", err);
-                } else {
-                    eprintln!("error: {}", err);
+                eprintln!("error: {}", err);
+                if err.kind() != std::io::ErrorKind::InvalidData {
                     std::process::exit(1);
                 }
             }

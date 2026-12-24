@@ -4,7 +4,7 @@ use std::{
 };
 
 use crate::{
-    ffi::{_exit, close, dup2, execvp, fork, pid_t, pipe, waitpid},
+    ffi::{SIGPIPE, _exit, close, dup2, execvp, fork, pid_t, pipe, signal, waitpid},
     wait::{WaitStatus, get_status},
 };
 
@@ -157,6 +157,9 @@ fn spawn(
     }
     if pid == 0 {
         unsafe {
+            // Rust's runtime sets SIGPIPE to SIG_IGN; children inherit that and
+            // print "Broken pipe" instead of dying quietly, as real shells expect.
+            signal(SIGPIPE, None);
             if let Some(fd) = stdin_fd {
                 dup2(fd, 0);
                 close(fd);
